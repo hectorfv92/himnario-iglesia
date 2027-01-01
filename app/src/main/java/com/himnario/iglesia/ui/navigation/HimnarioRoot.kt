@@ -1,0 +1,59 @@
+package com.himnario.iglesia.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.himnario.iglesia.ui.churches.ChurchListScreen
+import com.himnario.iglesia.ui.hymns.HymnDetailScreen
+import com.himnario.iglesia.ui.hymns.HymnEditorScreen
+import com.himnario.iglesia.ui.hymns.HymnListScreen
+
+object Routes {
+    const val HYMNS = "hymns"
+    const val CHURCHES = "churches"
+    const val HYMN_DETAIL = "hymn/{hymnId}"
+    const val HYMN_EDITOR = "editor?hymnId={hymnId}"
+
+    fun hymnDetail(hymnId: Long) = "hymn/$hymnId"
+    fun hymnEditor(hymnId: Long = -1L) = "editor?hymnId=$hymnId"
+}
+
+@Composable
+fun HimnarioRoot() {
+    val navController = rememberNavController()
+    NavHost(navController = navController, startDestination = Routes.HYMNS) {
+        composable(Routes.HYMNS) {
+            HymnListScreen(
+                onAddHymn = { navController.navigate(Routes.hymnEditor()) },
+                onOpenHymn = { hymnId -> navController.navigate(Routes.hymnDetail(hymnId)) },
+                onManageChurches = { navController.navigate(Routes.CHURCHES) }
+            )
+        }
+        composable(Routes.CHURCHES) {
+            ChurchListScreen(onBack = { navController.popBackStack() })
+        }
+        composable(
+            route = Routes.HYMN_DETAIL,
+            arguments = listOf(navArgument("hymnId") { type = NavType.LongType })
+        ) {
+            HymnDetailScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { hymnId -> navController.navigate(Routes.hymnEditor(hymnId)) }
+            )
+        }
+        composable(
+            route = Routes.HYMN_EDITOR,
+            arguments = listOf(
+                navArgument("hymnId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) {
+            HymnEditorScreen(onClose = { navController.popBackStack() })
+        }
+    }
+}
