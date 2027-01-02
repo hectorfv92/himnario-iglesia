@@ -21,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
@@ -49,16 +51,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.himnario.iglesia.domain.model.Church
 import com.himnario.iglesia.domain.model.Hymn
+import com.himnario.iglesia.domain.model.WorshipService
 import com.himnario.iglesia.ui.AppViewModelProvider
 import com.himnario.iglesia.ui.theme.GoldLight
 import com.himnario.iglesia.ui.theme.Wine
 import com.himnario.iglesia.ui.theme.WineDark
+import com.himnario.iglesia.ui.util.formatServiceTimeOnly
+import com.himnario.iglesia.ui.util.relativeDayLabel
 
 @Composable
 fun HymnListScreen(
     onAddHymn: () -> Unit,
     onOpenHymn: (Long) -> Unit,
     onManageChurches: () -> Unit,
+    onManageServices: () -> Unit,
     viewModel: HymnListViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,7 +94,9 @@ fun HymnListScreen(
                     churchName = state.churchName,
                     query = state.query,
                     onQueryChange = viewModel::onQueryChange,
-                    onManageChurches = onManageChurches
+                    onManageChurches = onManageChurches,
+                    nextService = state.nextService,
+                    onManageServices = onManageServices
                 )
             }
             if (state.churches.size > 1) {
@@ -130,7 +138,9 @@ private fun HeaderBanner(
     churchName: String,
     query: String,
     onQueryChange: (String) -> Unit,
-    onManageChurches: () -> Unit
+    onManageChurches: () -> Unit,
+    nextService: WorshipService?,
+    onManageServices: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -203,6 +213,64 @@ private fun HeaderBanner(
                     unfocusedTextColor = Color.White
                 )
             )
+            Spacer(Modifier.height(12.dp))
+            Surface(
+                onClick = onManageServices,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White.copy(alpha = 0.16f),
+                contentColor = Color.White
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(GoldLight.copy(alpha = 0.22f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.List,
+                            contentDescription = null,
+                            tint = GoldLight,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (nextService != null) "PRÓXIMO CULTO" else "CULTOS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GoldLight
+                        )
+                        Text(
+                            text = nextService?.name ?: "Planifica el orden de adoración",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (nextService != null) {
+                            Text(
+                                text = relativeDayLabel(nextService.startsAt) + " · " +
+                                    formatServiceTimeOnly(nextService.startsAt),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = 0.8f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = Color.White
+                    )
+                }
+            }
         }
     }
 }
@@ -322,7 +390,7 @@ private fun HymnCard(hymn: Hymn, onClick: () -> Unit) {
                 if (hymn.verses.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "“${hymn.verses}”",
+                        text = "\u201C${hymn.verses}\u201D",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1,
