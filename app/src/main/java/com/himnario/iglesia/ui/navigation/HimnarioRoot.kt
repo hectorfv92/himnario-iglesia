@@ -10,15 +10,23 @@ import com.himnario.iglesia.ui.churches.ChurchListScreen
 import com.himnario.iglesia.ui.hymns.HymnDetailScreen
 import com.himnario.iglesia.ui.hymns.HymnEditorScreen
 import com.himnario.iglesia.ui.hymns.HymnListScreen
+import com.himnario.iglesia.ui.services.ServiceEditorScreen
+import com.himnario.iglesia.ui.services.ServiceListScreen
+import com.himnario.iglesia.ui.services.ServicePresentScreen
 
 object Routes {
     const val HYMNS = "hymns"
     const val CHURCHES = "churches"
     const val HYMN_DETAIL = "hymn/{hymnId}"
     const val HYMN_EDITOR = "editor?hymnId={hymnId}"
+    const val SERVICES = "services"
+    const val SERVICE_EDITOR = "service?serviceId={serviceId}"
+    const val SERVICE_PRESENT = "service/{serviceId}/present"
 
     fun hymnDetail(hymnId: Long) = "hymn/$hymnId"
     fun hymnEditor(hymnId: Long = -1L) = "editor?hymnId=$hymnId"
+    fun serviceEditor(serviceId: Long = -1L) = "service?serviceId=$serviceId"
+    fun servicePresent(serviceId: Long) = "service/$serviceId/present"
 }
 
 @Composable
@@ -29,11 +37,39 @@ fun HimnarioRoot() {
             HymnListScreen(
                 onAddHymn = { navController.navigate(Routes.hymnEditor()) },
                 onOpenHymn = { hymnId -> navController.navigate(Routes.hymnDetail(hymnId)) },
-                onManageChurches = { navController.navigate(Routes.CHURCHES) }
+                onManageChurches = { navController.navigate(Routes.CHURCHES) },
+                onManageServices = { navController.navigate(Routes.SERVICES) }
             )
         }
         composable(Routes.CHURCHES) {
             ChurchListScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.SERVICES) {
+            ServiceListScreen(
+                onBack = { navController.popBackStack() },
+                onAddService = { navController.navigate(Routes.serviceEditor()) },
+                onOpenService = { serviceId -> navController.navigate(Routes.serviceEditor(serviceId)) }
+            )
+        }
+        composable(
+            route = Routes.SERVICE_EDITOR,
+            arguments = listOf(
+                navArgument("serviceId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) {
+            ServiceEditorScreen(
+                onClose = { navController.popBackStack() },
+                onStart = { serviceId -> navController.navigate(Routes.servicePresent(serviceId)) }
+            )
+        }
+        composable(
+            route = Routes.SERVICE_PRESENT,
+            arguments = listOf(navArgument("serviceId") { type = NavType.LongType })
+        ) {
+            ServicePresentScreen(onClose = { navController.popBackStack() })
         }
         composable(
             route = Routes.HYMN_DETAIL,

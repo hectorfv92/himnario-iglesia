@@ -10,6 +10,9 @@ import com.himnario.iglesia.ui.churches.ChurchViewModel
 import com.himnario.iglesia.ui.hymns.HymnDetailViewModel
 import com.himnario.iglesia.ui.hymns.HymnEditorViewModel
 import com.himnario.iglesia.ui.hymns.HymnListViewModel
+import com.himnario.iglesia.ui.services.ServiceEditorViewModel
+import com.himnario.iglesia.ui.services.ServiceListViewModel
+import com.himnario.iglesia.ui.services.ServicePresentViewModel
 
 /** Fábrica única de ViewModels; usa la inyección manual de [HimnarioApp]. */
 object AppViewModelProvider {
@@ -19,6 +22,7 @@ object AppViewModelProvider {
             HymnListViewModel(
                 churchRepository = container.churchRepository,
                 hymnRepository = container.hymnRepository,
+                worshipServiceRepository = container.worshipServiceRepository,
                 activeChurchStore = container.activeChurchStore
             )
         }
@@ -45,6 +49,32 @@ object AppViewModelProvider {
                 churchRepository = container.churchRepository,
                 hymnRepository = container.hymnRepository,
                 activeChurchStore = container.activeChurchStore
+            )
+        }
+        initializer {
+            val container = himnarioApp().container
+            ServiceListViewModel(
+                churchRepository = container.churchRepository,
+                serviceRepository = container.worshipServiceRepository,
+                activeChurchStore = container.activeChurchStore
+            )
+        }
+        initializer {
+            val container = himnarioApp().container
+            ServiceEditorViewModel(
+                churchRepository = container.churchRepository,
+                hymnRepository = container.hymnRepository,
+                serviceRepository = container.worshipServiceRepository,
+                activeChurchStore = container.activeChurchStore,
+                savedStateHandle = createSavedStateHandle()
+            )
+        }
+        initializer {
+            val container = himnarioApp().container
+            ServicePresentViewModel(
+                serviceRepository = container.worshipServiceRepository,
+                churchRepository = container.churchRepository,
+                savedStateHandle = createSavedStateHandle()
             )
         }
     }

@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.himnario.iglesia.data.prefs.ActiveChurchStore
 import com.himnario.iglesia.domain.model.Church
 import com.himnario.iglesia.domain.model.Hymn
+import com.himnario.iglesia.domain.model.ServiceSummary
+import com.himnario.iglesia.domain.model.WorshipService
 import com.himnario.iglesia.domain.repository.ChurchRepository
 import com.himnario.iglesia.domain.repository.HymnRepository
+import com.himnario.iglesia.domain.repository.WorshipServiceRepository
 import com.himnario.iglesia.ui.util.normalizeForSearch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,14 +31,17 @@ data class HymnListUiState(
     val selectedCategory: String? = null,
     val categories: List<String> = emptyList(),
     val hymns: List<Hymn> = emptyList(),
-    val totalHymns: Int = 0
+    val totalHymns: Int = 0,
+    val nextService: WorshipService? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HymnListViewModel(
     private val churchRepository: ChurchRepository,
     private val hymnRepository: HymnRepository,
-    private val activeChurchStore: ActiveChurchStore
+    private val worshipServiceRepository: WorshipServiceRepository,
+    private val activeChurchStore: ActiveChurchStore,
+    private val clock: () -> Long = System::currentTimeMillis
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
@@ -49,17 +55,25 @@ class HymnListViewModel(
         churches.firstOrNull { it.id == activeId }?.id ?: churches.firstOrNull()?.id ?: 0L
     }.distinctUntilChanged()
 
-    private val hymnsFlow = resolvedChurchId.flatMapLatest { churchId ->
-        if (churchId == 0L) flowOf(emptyList()) else hymnRepository.observeHymns(churchId)
+    private val hymnsAndServicesFlow = resolvedChurchId.flatMapLatest { churchId ->
+        if (churchId == 0L) {
+            flowOf(emptyList<Hymn>() to emptyList<ServiceSummary>())
+        } else {
+            combine(
+                hymnRepository.observeHymns(churchId),
+                worshipServiceRepository.observeServices(churchId)
+            ) { hymns, services -> hymns to services }
+        }
     }
 
     val uiState: StateFlow<HymnListUiState> = combine(
         churchesFlow,
         resolvedChurchId,
-        hymnsFlow,
+        hymnsAndServicesFlow,
         query,
         selectedCategory
-    ) { churches, churchId, hymns, text, category ->
+    ) { churches, churchId, hymnsAndServices, text, category ->
+        val (hymns, services) = hymnsAndServices
         val activeChurch = churches.firstOrNull { it.id == churchId }
         val categories = hymns
             .map { it.category.trim() }
@@ -71,6 +85,11 @@ class HymnListViewModel(
             (activeCategory == null || hymn.category.trim() == activeCategory) &&
                 matchesQuery(hymn, text)
         }
+        val now = clock()
+        val nextService = services
+            .map { it.service }
+            .filter { it.startsAt >= now }
+            .minByOrNull { it.startsAt }
         HymnListUiState(
             isLoading = false,
             churchName = activeChurch?.name.orEmpty(),
@@ -80,7 +99,8 @@ class HymnListViewModel(
             selectedCategory = activeCategory,
             categories = categories,
             hymns = filtered,
-            totalHymns = hymns.size
+            totalHymns = hymns.size,
+            nextService = nextService
         )
     }.stateIn(
         scope = viewModelScope,
