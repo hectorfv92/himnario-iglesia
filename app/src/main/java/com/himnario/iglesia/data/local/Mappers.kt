@@ -2,8 +2,10 @@ package com.himnario.iglesia.data.local
 
 import com.himnario.iglesia.data.local.entity.ChurchEntity
 import com.himnario.iglesia.data.local.entity.HymnEntity
+import com.himnario.iglesia.data.local.entity.WorshipServiceEntity
 import com.himnario.iglesia.domain.model.Church
 import com.himnario.iglesia.domain.model.Hymn
+import com.himnario.iglesia.domain.model.WorshipService
 
 fun ChurchEntity.toDomain() = Church(
     id = id,
@@ -43,6 +45,24 @@ fun Hymn.toEntity() = HymnEntity(
     location = location,
     verses = verses,
     lyrics = lyrics,
+    createdAt = createdAt,
+    updatedAt = updatedAt
+)
+
+fun WorshipServiceEntity.toDomain() = WorshipService(
+    id = id,
+    churchId = churchId,
+    name = name,
+    startsAt = startsAt,
+    createdAt = createdAt,
+    updatedAt = updatedAt
+)
+
+fun WorshipService.toEntity() = WorshipServiceEntity(
+    id = id,
+    churchId = churchId,
+    name = name,
+    startsAt = startsAt,
     createdAt = createdAt,
     updatedAt = updatedAt
 )
