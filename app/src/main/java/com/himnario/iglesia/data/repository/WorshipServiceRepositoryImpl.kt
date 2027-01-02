@@ -6,10 +6,14 @@ import com.himnario.iglesia.data.local.entity.WorshipServiceHymnEntity
 import com.himnario.iglesia.data.local.toDomain
 import com.himnario.iglesia.data.local.toEntity
 import com.himnario.iglesia.domain.model.Hymn
+import com.himnario.iglesia.domain.model.HymnOccurrence
+import com.himnario.iglesia.domain.model.ServiceStats
 import com.himnario.iglesia.domain.model.ServiceSummary
 import com.himnario.iglesia.domain.model.WorshipService
 import com.himnario.iglesia.domain.repository.WorshipServiceRepository
+import com.himnario.iglesia.domain.usecase.ServiceStatsCalculator
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class WorshipServiceRepositoryImpl(
@@ -65,5 +69,27 @@ class WorshipServiceRepositoryImpl(
 
     override suspend fun deleteService(id: Long) {
         dao.deleteById(id)
+    }
+
+    override fun observeStats(
+        churchId: Long,
+        startInclusive: Long,
+        endExclusive: Long
+    ): Flow<ServiceStats> = combine(
+        dao.observeHymnsInPeriod(churchId, startInclusive, endExclusive),
+        dao.observeServiceCount(churchId, startInclusive, endExclusive)
+    ) { rows, serviceCount ->
+        ServiceStatsCalculator.calculate(
+            occurrences = rows.map {
+                HymnOccurrence(
+                    serviceId = it.serviceId,
+                    hymnId = it.hymnId,
+                    title = it.title,
+                    category = it.category,
+                    author = it.author
+                )
+            },
+            serviceCount = serviceCount
+        )
     }
 }

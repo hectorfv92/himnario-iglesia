@@ -17,6 +17,15 @@ data class ServiceWithCountRow(
     val hymnCount: Int
 )
 
+/** Himno cantado en un culto dentro de un periodo (para el panel de estadísticas). */
+data class PeriodHymnRow(
+    val serviceId: Long,
+    val hymnId: Long,
+    val title: String,
+    val category: String,
+    val author: String
+)
+
 @Dao
 interface WorshipServiceDao {
     @Query(
@@ -51,4 +60,29 @@ interface WorshipServiceDao {
 
     @Query("DELETE FROM worship_service_hymns WHERE serviceId = :serviceId")
     suspend fun deleteHymns(serviceId: Long)
+
+    /** Todas las apariciones de himnos en cultos del rango [startInclusive, endExclusive). */
+    @Query(
+        "SELECT sh.serviceId AS serviceId, h.id AS hymnId, h.title AS title, h.category AS category, " +
+            "h.author AS author FROM worship_service_hymns sh " +
+            "INNER JOIN worship_services s ON s.id = sh.serviceId " +
+            "INNER JOIN hymns h ON h.id = sh.hymnId " +
+            "WHERE s.churchId = :churchId AND s.startsAt >= :startInclusive AND s.startsAt < :endExclusive " +
+            "ORDER BY s.startsAt ASC, sh.position ASC"
+    )
+    fun observeHymnsInPeriod(
+        churchId: Long,
+        startInclusive: Long,
+        endExclusive: Long
+    ): Flow<List<PeriodHymnRow>>
+
+    @Query(
+        "SELECT COUNT(*) FROM worship_services WHERE churchId = :churchId " +
+            "AND startsAt >= :startInclusive AND startsAt < :endExclusive"
+    )
+    fun observeServiceCount(
+        churchId: Long,
+        startInclusive: Long,
+        endExclusive: Long
+    ): Flow<Int>
 }
