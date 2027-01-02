@@ -13,6 +13,7 @@ import com.himnario.iglesia.ui.hymns.HymnListScreen
 import com.himnario.iglesia.ui.services.ServiceEditorScreen
 import com.himnario.iglesia.ui.services.ServiceListScreen
 import com.himnario.iglesia.ui.services.ServicePresentScreen
+import com.himnario.iglesia.ui.stats.StatsScreen
 
 object Routes {
     const val HYMNS = "hymns"
@@ -22,6 +23,7 @@ object Routes {
     const val SERVICES = "services"
     const val SERVICE_EDITOR = "service?serviceId={serviceId}"
     const val SERVICE_PRESENT = "service/{serviceId}/present"
+    const val STATS = "stats"
 
     fun hymnDetail(hymnId: Long) = "hymn/$hymnId"
     fun hymnEditor(hymnId: Long = -1L) = "editor?hymnId=$hymnId"
@@ -38,8 +40,12 @@ fun HimnarioRoot() {
                 onAddHymn = { navController.navigate(Routes.hymnEditor()) },
                 onOpenHymn = { hymnId -> navController.navigate(Routes.hymnDetail(hymnId)) },
                 onManageChurches = { navController.navigate(Routes.CHURCHES) },
-                onManageServices = { navController.navigate(Routes.SERVICES) }
+                onManageServices = { navController.navigate(Routes.SERVICES) },
+                onOpenStats = { navController.navigate(Routes.STATS) }
             )
+        }
+        composable(Routes.STATS) {
+            StatsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.CHURCHES) {
             ChurchListScreen(onBack = { navController.popBackStack() })

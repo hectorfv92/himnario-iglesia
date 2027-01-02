@@ -13,6 +13,7 @@ import com.himnario.iglesia.ui.hymns.HymnListViewModel
 import com.himnario.iglesia.ui.services.ServiceEditorViewModel
 import com.himnario.iglesia.ui.services.ServiceListViewModel
 import com.himnario.iglesia.ui.services.ServicePresentViewModel
+import com.himnario.iglesia.ui.stats.StatsViewModel
 
 /** Fábrica única de ViewModels; usa la inyección manual de [HimnarioApp]. */
 object AppViewModelProvider {
@@ -75,6 +76,14 @@ object AppViewModelProvider {
                 serviceRepository = container.worshipServiceRepository,
                 churchRepository = container.churchRepository,
                 savedStateHandle = createSavedStateHandle()
+            )
+        }
+        initializer {
+            val container = himnarioApp().container
+            StatsViewModel(
+                churchRepository = container.churchRepository,
+                serviceRepository = container.worshipServiceRepository,
+                activeChurchStore = container.activeChurchStore
             )
         }
     }
