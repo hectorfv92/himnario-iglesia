@@ -26,6 +26,15 @@ Aplicación Android nativa (Kotlin + Jetpack Compose) para guardar los himnos de
 - Eliminar cultos con confirmación y aviso si hay cambios sin guardar.
 - Migración de base de datos Room 1 → 2: los himnos existentes no se pierden.
 
+### Panel de cantos
+
+- **Dashboard por mes** al que se entra desde el encabezado del himnario ("Panel de cantos").
+- Muestra los **himnos más repetidos** y las **categorías más repetidas** de los cultos, ordenados de mayor a menor, con número de veces, porcentaje y barra comparativa. Los empates se ordenan por nombre.
+- El **periodo se elige en calendario**: botones Desde y Hasta con un calendario, flechas para mes anterior/siguiente y acceso directo al mes actual. Por defecto muestra el mes en curso.
+- Solo cuentan los cultos de la iglesia activa cuya fecha de inicio cae dentro del periodo elegido.
+- Las estadísticas se actualizan solas al crear, editar o borrar cultos e himnos (Flow reactivo de Room).
+- El panel no necesita cambios en la base de datos: usa las tablas de cultos ya existentes.
+
 ## Arquitectura
 
 ```
@@ -34,10 +43,10 @@ app/src/main/java/com/himnario/iglesia/
 ├── MainActivity.kt
 ├── di/AppContainer.kt        Inyección manual (repositorios únicos)
 ├── domain/
-│   ├── model/                Church, Hymn
+│   ├── model/                Church, Hymn, WorshipService, ServiceStats
 │   ├── repository/           Interfaces de repositorio
 │   ├── chords/               ChordTransposer, ChordParser (algoritmos de acordes)
-│   └── usecase/              ServiceTime, ServicePlanner, ServiceShareUseCase, compartir
+│   └── usecase/              ServiceTime, ServicePlanner, ServiceShareUseCase, ServiceStatsCalculator, StatsPeriod
 ├── data/
 │   ├── local/                Room: entidades, DAOs, base de datos, mappers
 │   ├── repository/           Implementaciones de los repositorios
@@ -50,6 +59,7 @@ app/src/main/java/com/himnario/iglesia/
     ├── hymns/                Lista, detalle y editor (Pantalla + ViewModel)
     ├── churches/             Iglesias: agregar, editar, eliminar, exportar, importar
     ├── services/             Cultos: lista, planificador con arrastre y Modo culto
+    ├── stats/                Panel de cantos: periodo en calendario, himnos y categorías más repetidos
     └── util/                 Compartir, portapapeles, búsqueda sin acentos, fechas
 ```
 
