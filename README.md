@@ -1,5 +1,3 @@
-package com.himnario.iglesia
-
 # Himnario de la Iglesia
 
 Aplicación Android nativa (Kotlin + Jetpack Compose) para guardar los himnos de la iglesia. Funciona sin internet y sin servicios de Google Play, por lo que trabaja bien en Huawei P30 Lite (Android 9 / EMUI 9) y en cualquier Android 8.0 o superior.
@@ -17,6 +15,17 @@ Aplicación Android nativa (Kotlin + Jetpack Compose) para guardar los himnos de
 - Exportar una iglesia completa a JSON y compartirla; importar un JSON recibido (si la iglesia ya existe, suma los himnos y omite los repetidos).
 - Tema claro y oscuro con estética propia (pergamino, vino y oro; títulos con serif).
 
+### Cultos
+
+- Cada iglesia puede crear cultos con **nombre y fecha/hora** (sugiere el próximo domingo a las 10:00).
+- El culto guarda una **lista ordenada de himnos** elegidos del himnario de la iglesia.
+- **Reordenar de forma interactiva**: mantén pulsado el asa ≡ de una tarjeta y arrástrala; también puedes usar el menú ⋮ (mover arriba, mover abajo, quitar). Las tarjetas se acomodan con animación.
+- Lista de cultos separada en **Próximos** y **Anteriores**, con tarjeta de fecha, hora, etiqueta relativa (Hoy, Mañana, En N días…) y cantidad de himnos. El encabezado del himnario muestra el próximo culto.
+- **Compartir el orden del culto** como texto por WhatsApp, correo, etc.
+- **Modo culto**: presenta los himnos en orden a pantalla completa, con letra grande, acordes, transporte, botones Anterior/Siguiente, barra de progreso y pantalla siempre encendida. Al terminar muestra el resumen de lo cantado.
+- Eliminar cultos con confirmación y aviso si hay cambios sin guardar.
+- Migración de base de datos Room 1 → 2: los himnos existentes no se pierden.
+
 ## Arquitectura
 
 ```
@@ -28,7 +37,7 @@ app/src/main/java/com/himnario/iglesia/
 │   ├── model/                Church, Hymn
 │   ├── repository/           Interfaces de repositorio
 │   ├── chords/               ChordTransposer, ChordParser (algoritmos de acordes)
-│   └── usecase/              Reglas para compartir
+│   └── usecase/              ServiceTime, ServicePlanner, ServiceShareUseCase, compartir
 ├── data/
 │   ├── local/                Room: entidades, DAOs, base de datos, mappers
 │   ├── repository/           Implementaciones de los repositorios
@@ -40,7 +49,8 @@ app/src/main/java/com/himnario/iglesia/
     ├── components/           ChordLyrics (letra con acordes encima)
     ├── hymns/                Lista, detalle y editor (Pantalla + ViewModel)
     ├── churches/             Iglesias: agregar, editar, eliminar, exportar, importar
-    └── util/                 Compartir, portapapeles, búsqueda sin acentos
+    ├── services/             Cultos: lista, planificador con arrastre y Modo culto
+    └── util/                 Compartir, portapapeles, búsqueda sin acentos, fechas
 ```
 
 Patrones usados: MVVM con `StateFlow` y estado inmutable, repositorio, inyección de dependencias manual, `Flow` + `combine`/`flatMapLatest` para datos reactivos. Room con clave foránea en cascada (al borrar una iglesia se borran sus himnos).
