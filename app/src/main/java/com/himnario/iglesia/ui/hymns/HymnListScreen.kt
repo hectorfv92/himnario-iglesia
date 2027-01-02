@@ -65,6 +65,7 @@ fun HymnListScreen(
     onOpenHymn: (Long) -> Unit,
     onManageChurches: () -> Unit,
     onManageServices: () -> Unit,
+    onOpenStats: () -> Unit,
     viewModel: HymnListViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -96,7 +97,8 @@ fun HymnListScreen(
                     onQueryChange = viewModel::onQueryChange,
                     onManageChurches = onManageChurches,
                     nextService = state.nextService,
-                    onManageServices = onManageServices
+                    onManageServices = onManageServices,
+                    onOpenStats = onOpenStats
                 )
             }
             if (state.churches.size > 1) {
@@ -140,7 +142,8 @@ private fun HeaderBanner(
     onQueryChange: (String) -> Unit,
     onManageChurches: () -> Unit,
     nextService: WorshipService?,
-    onManageServices: () -> Unit
+    onManageServices: () -> Unit,
+    onOpenStats: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -271,6 +274,37 @@ private fun HeaderBanner(
                     )
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                onClick = onOpenStats,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White.copy(alpha = 0.10f),
+                contentColor = Color.White
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "PANEL DE CANTOS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GoldLight
+                        )
+                        Text(
+                            text = "Himnos y categorías más repetidos",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = Color.White
+                    )
+                }
+            }
         }
     }
 }
@@ -390,7 +424,7 @@ private fun HymnCard(hymn: Hymn, onClick: () -> Unit) {
                 if (hymn.verses.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "\u201C${hymn.verses}\u201D",
+                        text = "“${hymn.verses}”",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.tertiary,
                         maxLines = 1,
